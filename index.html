@@ -146,9 +146,9 @@ function savePlanner(){let p=planForDay();p.mode=document.getElementById('planMo
 document.getElementById('planMode').onchange=()=>{let p=planForDay(),mode=document.getElementById('planMode').value;if(confirm('切换模板会替换当天时间块，是否继续？')){p.mode=mode;p.blocks=defaultBlocks(mode);renderPlanner()}else document.getElementById('planMode').value=p.mode};
 document.getElementById('addBlock').onclick=()=>{savePlanner();planForDay().blocks.push({time:'',title:'新时间块',type:'成长',done:false});renderPlanner()};
 document.getElementById('scheduleBlocks').onchange=e=>{savePlanner()};
-document.getElementById('scheduleBlocks').onclick=e=>{let b=e.target.closest('[data-remove]');if(!b)return;let p=planForDay();p.blocks.splice(+b.dataset.remove,1);savePlanner();renderPlanner()};
+document.getElementById('scheduleBlocks').onclick=e=>{let b=e.target.closest('[data-remove]');if(!b)return;let index=+b.dataset.remove;savePlanner();let p=planForDay();p.blocks.splice(index,1);localStorage.setItem(K,JSON.stringify(d));renderPlanner()};
 document.getElementById('savePlan').onclick=()=>{savePlanner();alert('今日时间计划已保存')};
-document.getElementById('resetPlan').onclick=()=>{let p=planForDay();if(confirm('恢复默认模板？当天时间块修改将被替换。')){p.blocks=defaultBlocks(p.mode==='weekend'?'weekend':'workday');renderPlanner()}};
+document.getElementById('resetPlan').onclick=()=>{let p=planForDay();if(confirm('恢复默认模板？当天时间块修改将被替换。')){p.blocks=defaultBlocks(p.mode||'workday');renderPlanner()}};
 document.getElementById('energy').onchange=savePlanner;
 let focusInterval=null,focusRemaining=50*60,focusPhase='focus',focusRound=1,focusRunning=false;
 function drawFocus(){document.getElementById('focusClock').textContent=String(Math.floor(focusRemaining/60)).padStart(2,'0')+':'+String(focusRemaining%60).padStart(2,'0');document.getElementById('focusState').textContent=focusPhase==='focus'?'专注中':'休息中';document.getElementById('focusRound').textContent='专注 '+focusRound+' / 4'}
