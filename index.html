@@ -126,8 +126,11 @@ document.getElementById('file').onchange=e=>{let f=e.target.files[0];if(!f)retur
 
 function defaultBlocks(mode){
  const work=[['07:00','起床、整理','生活',30],['07:30','早餐与准备','生活',60],['08:30','通勤 / 工作准备','缓冲',30],['09:00','工作 / 项目主线','工作',90],['10:30','短休息、活动肩颈','休息',15],['10:45','工作 / 现场任务','工作',75],['12:00','午餐与放松','休息',60],['13:00','工作 / 项目推进','工作',150],['15:30','离屏休息、补水','休息',15],['15:45','工作收尾','工作',135],['18:30','晚餐 / 通勤','生活',60],['19:30','运动或散步','运动',45],['20:30','深度成长时段：AI/PLC 或副业','成长',50],['21:30','英语 / 阅读（二选一）','成长',20],['22:00','放松、整理明日任务','休息',60],['23:00','睡眠','睡眠',480]];
- const rest=[['07:30','自然醒、早餐','生活',false],['09:00','运动 / 户外活动','运动',false],['10:30','兴趣 / 社交 / 自由时间','休息',false],['12:00','午餐与休息','休息',false],['14:00','深度项目时段（可选）','成长',false],['15:30','休息、散步','休息',false],['16:00','阅读 / 英语（二选一）','成长',false],['18:30','晚餐与生活','生活',false],['20:00','娱乐 / 家人朋友 / 兴趣','休息',false],['21:30','轻复盘、准备新一周','成长',false],['23:00','睡眠','睡眠',false]];
- return (mode==='weekend'?rest:work).map(x=>({time:x[0],title:x[1],type:x[2],done:false}));
+ const rest=[['07:30','自然醒、早餐','生活',30],['09:00','运动 / 户外活动','运动',60],['10:30','兴趣 / 社交 / 自由时间','休息',90],['12:00','午餐与休息','休息',90],['14:00','深度项目时段（可选）','成长',90],['15:30','休息、散步','休息',30],['16:00','阅读 / 英语（二选一）','成长',30],['18:30','晚餐与生活','生活',60],['20:00','娱乐 / 家人朋友 / 兴趣','休息',90],['21:30','轻复盘、准备新一周','成长',20],['23:00','睡眠','睡眠',480]];
+ const low=[['07:00','起床、早餐','生活',60],['08:00','工作 / 必要事务','工作',240],['12:00','午餐与午休','休息',90],['13:30','工作 / 必要事务','工作',240],['18:00','晚餐','生活',60],['19:00','散步、拉伸或完全休息','休息',30],['20:00','轻量阅读 / 英语（最多10分钟）','成长',10],['21:00','放松、远离工作信息','休息',90],['22:30','准备睡眠','睡眠',510]];
+ const night=[['06:30','下班、简单进食、放松','生活',30],['07:00','睡眠 / 补觉（优先保障）','睡眠',420],['14:00','起床、进食、自然光','生活',60],['15:00','轻量活动 / 个人事务','休息',60],['16:30','可选：轻学习或阅读','成长',20],['18:00','晚餐、准备上班','生活',90],['20:00','通勤 / 班前准备','缓冲',60],['22:00','夜班工作（按实际班次修改）','工作',480]];
+ const chosen=mode==='weekend'?rest:mode==='low'?low:mode==='night'?night:work;
+ return chosen.map(x=>({time:x[0],title:x[1],type:x[2],minutes:x[3],done:false}));
 }
 function planForDay(){if(!d.plans)d.plans={};if(!d.plans[activeDate]){let dow=new Date(activeDate+'T12:00:00').getDay(),mode=(dow===0||dow===6)?'weekend':'workday';d.plans[activeDate]={mode,energy:'3',priorities:['','',''],blocks:defaultBlocks(mode)}}return d.plans[activeDate]}
 function renderPlanner(){
@@ -135,8 +138,8 @@ function renderPlanner(){
  document.getElementById('planMode').value=p.mode||'custom';document.getElementById('energy').value=p.energy||'3';
  ['priority1','priority2','priority3'].forEach((id,i)=>document.getElementById(id).value=(p.priorities||[])[i]||'');
  document.getElementById('scheduleBlocks').innerHTML=(p.blocks||[]).map((b,i)=>'<div class="schedule-item" data-index="'+i+'"><input aria-label="时间" type="text" value="'+esc(b.time)+'" data-field="time"><input aria-label="事项" type="text" value="'+esc(b.title)+'" data-field="title"><input aria-label="分钟" type="number" min="0" max="1440" value="'+(b.minutes||0)+'" data-field="minutes"><select data-field="type"><option '+(b.type==='工作'?'selected':'')+'>工作</option><option '+(b.type==='成长'?'selected':'')+'>成长</option><option '+(b.type==='运动'?'selected':'')+'>运动</option><option '+(b.type==='休息'?'selected':'')+'>休息</option><option '+(b.type==='生活'?'selected':'')+'>生活</option><option '+(b.type==='缓冲'?'selected':'')+'>缓冲</option><option '+(b.type==='睡眠'?'selected':'')+'>睡眠</option></select><input class="block-done" type="checkbox" data-field="done" '+(b.done?'checked':'')+'><button data-remove="'+i+'" aria-label="删除">×</button></div>').join('');
- const hours=(p.blocks||[]).filter(b=>b.type==='成长'||b.type==='运动').length;
- document.getElementById('plannedHours').textContent=hours+'个时段';
+ const minutes=(p.blocks||[]).filter(b=>b.type==='成长'||b.type==='运动').reduce((n,b)=>n+(+b.minutes||0),0);
+ document.getElementById('plannedHours').textContent=(minutes/60).toFixed(1)+'h';
  document.getElementById('completedBlocks').textContent=(p.blocks||[]).filter(b=>b.done).length+'/'+(p.blocks||[]).length;
 }
 function savePlanner(){let p=planForDay();p.mode=document.getElementById('planMode').value;p.energy=document.getElementById('energy').value;p.priorities=['priority1','priority2','priority3'].map(id=>document.getElementById(id).value);document.querySelectorAll('.schedule-item').forEach(el=>{let b=p.blocks[+el.dataset.index];if(!b)return;el.querySelectorAll('[data-field]').forEach(x=>b[x.dataset.field]=x.type==='checkbox'?x.checked:x.dataset.field==='minutes'?(+x.value||0):x.value)});localStorage.setItem(K,JSON.stringify(d));renderPlanner()}
