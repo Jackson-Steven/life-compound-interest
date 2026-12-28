@@ -39,6 +39,7 @@ const defaults=[
 {name:'阅读与知识积累',duration:'每日30分钟；每周至少5次',goal:'建立长期知识体系，为专业成长、投资决策、副业实践和更好的生活提供输入。',action:'围绕AI与自动化、投资与商业、英语、个人成长等主题阅读；读完后提炼关键观点，关联到实际工作或生活，沉淀到自己的知识库。',standard:'完成至少30分钟有效阅读，并输出3条要点、一个问题或一个可实践的行动。'},
 {name:'表达能力训练',duration:'每日15分钟',goal:'提升结构化思考、沟通、写作和公开表达能力，让知识能够清晰转化为影响力和价值。',action:'练习先结论后理由的表达方式；用“问题—原因—方案—验证”讲清技术问题；每周做一次长一点的复盘、分享或技术内容输出。',standard:'完成一段口头表达、短文、工作汇报提纲或知识分享；表达有明确主题和逻辑结构。'}
 ];
+const q=[['整理资产负债表','建立AI知识库','学习Python基础'],['完成PLC辅助工具','建立投资研究模板','英语连续表达练习'],['验证副业真实需求','完成技术内容输出','提升体能'],['发布数字产品','完成年度投资复盘','年度成长总结'],['优化产品并寻找用户','完善反馈渠道','提升专业能力'],['尝试产品商业化','记录副业净利润','优化投资组合'],['探索第二个副业产品','稳定内容输出','优化长期投资'],['评估副业可持续性','统计净资产变化','年度复盘'],['自动化重复工作','提高单位时间收益','优化工作流'],['形成稳定产品服务','建立客户维护流程','减少低价值劳动'],['提高金融资产规模','评估财务目标','检查风险敞口'],['完成三年复盘','调整工作生活比例','制定新阶段目标']];
 let d=read(),startAt=0,elapsed=0,interval=null,activeDate=localDate(),calYear=new Date().getFullYear(),calMonth=new Date().getMonth(),activeTask=0;
 function read(){try{return JSON.parse(localStorage.getItem(K))||{days:{},timers:[],assets:{},goals:{},reviews:{},happy:[]}}catch(e){return {days:{},timers:[],assets:{},goals:{},reviews:{},happy:[]}}}
 function persist(){localStorage.setItem(K,JSON.stringify(d));render()}
